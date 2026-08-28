@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业微信 CLI 应用场景与操作指南</title>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --body: #333333;
+    --muted: #6b7280;
+    --blue: #1f6fe5;
+    --blue-dark: #1556b8;
+    --line: #e5e7eb;
+    --line-strong: #cfd6e0;
+    --bg: #f7f8fa;
+    --card-bg: #ffffff;
+    --code-bg: #f4f6f9;
+    --head-bg: #eef2f8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    color: var(--body);
+    background: var(--bg);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== 顶部封面 ===== */
+  header.cover {
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+    padding: 48px 20px 40px;
+    text-align: center;
+  }
+  header.cover .kicker {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--blue);
+    font-weight: 600;
+    background: var(--head-bg);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  header.cover h1 {
+    margin: 0;
+    font-size: 32px;
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  header.cover .subtitle {
+    margin: 12px auto 20px;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 640px;
+  }
+  .badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px;
+    color: #4b5563;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  /* ===== 一句话说明条 ===== */
+  .notice {
+    max-width: 920px;
+    margin: 20px auto 0;
+    padding: 0 20px;
+  }
+  .notice .callout {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 18px 22px;
+    font-size: 14px;
+    color: var(--body);
+  }
+  .notice .callout b { color: var(--blue); }
+  .notice .callout .muted { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  /* ===== 布局 ===== */
+  .layout {
+    max-width: 920px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+  }
+
+  /* ===== 目录 ===== */
+  nav.toc {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc .toc-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li { font-size: 14px; margin: 4px 0; }
+  nav.toc a { color: #4b5563; text-decoration: none; }
+  nav.toc a:hover { color: var(--blue); }
+
+  /* ===== 区块卡片 ===== */
+  section.block {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  h2 {
+    font-size: 20px;
+    color: var(--ink);
+    margin: 0 0 6px;
+    font-weight: 700;
+    padding-left: 12px;
+    border-left: 4px solid var(--blue);
+    line-height: 1.4;
+  }
+  .section-desc { color: var(--muted); font-size: 13px; margin: 4px 0 18px; }
+  h3 {
+    font-size: 16px;
+    color: var(--ink);
+    margin: 22px 0 8px;
+    font-weight: 700;
+  }
+  p { margin: 6px 0; }
+  .blue { color: var(--blue); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .say { color: var(--blue-dark); }
+
+  /* ===== 标签页（分类切换） ===== */
+  .tab-group .tabs { margin-bottom: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab-btn:hover { background: var(--head-bg); }
+  .tab-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== 场景分组墙 ===== */
+  .scene-group { margin-bottom: 20px; }
+  .scene-group:last-child { margin-bottom: 0; }
+  .scene-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .scene-group-title::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    background: var(--blue);
+    border-radius: 2px;
+  }
+  .scene-group-title .cnt { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .s-row {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    background: #fbfcfe;
+  }
+  .s-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s-head { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .s-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--head-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 1px 8px;
+    margin-left: 8px;
+    vertical-align: 2px;
+  }
+  .s-desc { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .s-say {
+    font-size: 13px;
+    color: var(--blue-dark);
+    background: var(--code-bg);
+    border-left: 4px solid var(--blue);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .s-say b { color: var(--blue); font-weight: 600; }
+
+  /* ===== 能力总览卡片 ===== */
+  .domain-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .domain {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fbfcfe;
+  }
+  .domain .d-name { font-weight: 700; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+  .domain .d-name::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--blue); border-radius: 2px; margin-right: 8px; }
+  .domain .d-desc { font-size: 12.5px; color: var(--muted); }
+
+  /* ===== 表格 ===== */
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    margin: 10px 0 4px;
+  }
+  th {
+    background: var(--head-bg);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    border: 1px solid var(--line-strong);
+    padding: 8px 12px;
+  }
+  td {
+    border: 1px solid var(--line-strong);
+    padding: 8px 12px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #fafbfd; }
+
+  /* ===== 代码块 ===== */
+  .cmd {
+    position: relative;
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 8px 0;
+    overflow-x: auto;
+  }
+  .cmd pre {
+    margin: 0;
+    font-family: "SF Mono", "Menlo", "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    color: #24292f;
+    white-space: pre-wrap;
+    word-break: break-all;
+    padding-right: 56px;
+  }
+  .cmd .copy {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 12px;
+    color: var(--blue);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cmd .copy:hover { background: var(--head-bg); }
+
+  /* ===== 列表 ===== */
+  ul, ol { padding-left: 22px; }
+  li { margin: 5px 0; }
+
+  /* ===== 分隔线 ===== */
+  .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 24px 0;
+  }
+
+  /* ===== 页脚 ===== */
+  footer {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 12px 20px 48px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 720px) {
+    .domain-grid { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    header.cover h1 { font-size: 24px; }
+    section.block { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <span class="kicker">WorkBuddy · 企业微信连接器</span>
+  <h1>企业微信 CLI 应用场景与操作指南</h1>
+  <p class="subtitle">让 WorkBuddy 直接帮你操作企业微信——不用记命令，一句话说完要做什么</p>
+  <div class="badges">
+    <span class="badge">适用对象：团队全体同事</span>
+    <span class="badge">版本：wecom-cli 1.1.0</span>
+    <span class="badge">更新日期：2026 年 8 月</span>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="callout">
+    <b>一句话说明：</b>企业微信连接器升级后，WorkBuddy 现在可以直接帮你<b>找人、写文档、建表格、约日程、开会议、记待办、发消息、收邮件、存文件</b>，覆盖 13 类日常办公动作。你不需要记任何命令，用一句话说清楚要做什么即可。
+    <div class="muted">本指南分两部分：先看「能做什么」（应用场景），再看「怎么配、怎么用」（操作指南）。</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <nav class="toc">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#s1">一、这是什么</a></li>
+      <li><a href="#s2">二、能力总览（13 大业务域）</a></li>
+      <li><a href="#s3">三、高频应用场景</a></li>
+      <li><a href="#s4">四、操作指南</a></li>
+      <li><a href="#s5">五、常见问题 FAQ</a></li>
+      <li><a href="#s6">六、注意事项与限制</a></li>
+    </ol>
+  </nav>
+
+  <section class="block" id="s1">
+    <h2>一、这是什么</h2>
+    <p>企业微信 CLI（命令行工具 <code>wecom-cli</code>）是 WorkBuddy 操作企业微信的底层能力。以前我们很多事要打开企业微信客户端手动点，现在可以直接对 WorkBuddy 说一句话，由它代劳。</p>
+    <p><span class="blue">核心价值：</span></p>
+    <ul>
+      <li><span class="blue">少切换</span>——不离开对话窗口，就完成找人、查文档、约会议等动作；</li>
+      <li><span class="blue">能串连</span>——比如「把会议待办整理出来，分别发给对应同事」，一次说完；</li>
+      <li><span class="blue">可批量</span>——建表、写周报、群发通知这类重复动作，说一句就能成批完成。</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s2">
+    <h2>二、能力总览（13 大业务域）</h2>
+    <p class="section-desc">当前企业微信连接器已覆盖以下 13 类能力，按「找人沟通 / 文档表格 / 邮件文件」三类查看，日常使用无需记忆底层命令。</p>
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="t1">找人 · 沟通</button>
+        <button class="tab-btn" data-tab="t2">文档 · 表格</button>
+        <button class="tab-btn" data-tab="t3">邮件 · 文件</button>
+      </div>
+      <div class="tab-panel active" data-panel="t1">
+      <div class="domain-grid">
+        <div class="domain"><div class="d-name">通讯录</div><div class="d-desc">按姓名 / 拼音 / 英文名查同事，区分同名，拿部门、职务、邮箱</div></div>
+        <div class="domain"><div class="d-name">消息</div><div class="d-desc">向最近会话发文本、Markdown、图片、文件、语音、视频</div></div>
+        <div class="domain"><div class="d-name">日程</div><div class="d-desc">建 / 查 / 改 / 取消日程，查忙闲，订会议室</div></div>
+        <div class="domain"><div class="d-name">会议</div><div class="d-desc">建 / 查 / 改 / 取消线上会议，读纪要、待办、转写</div></div>
+        <div class="domain"><div class="d-name">待办</div><div class="d-desc">建待办、分派参与人、设截止时间、完成 / 删除</div></div>
+      </div>
+    </div>
+    <div class="tab-panel" data-panel="t2">
+      <div class="domain-grid">
+        <div class="domain"><div class="d-name">文档</div><div class="d-desc">新建、导入、读取、追加、覆盖在线文档（Word 类）</div></div>
+        <div class="domain"><div class="d-name">智能文档</div><div class="d-desc">新建 / 导入智能文档，搭建数据看板、表单页</div></div>
+        <div class="domain"><div class="d-name">在线表格</div><div class="d-desc">新建、导入、读写在线表格（/sheet/ 类）</div></div>
+        <div class="domain"><div class="d-name">智能表格</div><div class="d-desc">建表、增删字段 / 记录，配视图 / 图表 / 公式</div></div>
+        <div class="domain"><div class="d-name">文档管理</div><div class="d-desc">搜索文档、改名、加成员、设权限</div></div>
+      </div>
+    </div>
+    <div class="tab-panel" data-panel="t3">
+      <div class="domain-grid">
+        <div class="domain"><div class="d-name">邮件</div><div class="d-desc">发 / 回复 / 转发邮件，搜索、读取正文与附件</div></div>
+        <div class="domain"><div class="d-name">微盘</div><div class="d-desc">搜文件、上传、下载、重命名、新建文件夹</div></div>
+        <div class="domain"><div class="d-name">媒体文件</div><div class="d-desc">上传 / 下载图片、文件等素材（供消息、邮件复用）</div></div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <section class="block" id="s3">
+    <h2>三、高频应用场景</h2>
+    <p class="section-desc">15 个场景按使用类型分为 6 类，点击分类按钮切换查看。口令是自然语言，不必照抄，意思说到位即可。带 <span class="s-tag">Skill 协同</span> 标记的是多个 Skill 串联的进阶玩法。</p>
+    <div class="tab-group">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="sc1">找人 · 沟通</button>
+        <button class="tab-btn" data-tab="sc2">会议 · 日程</button>
+        <button class="tab-btn" data-tab="sc3">任务 · 跟进</button>
+        <button class="tab-btn" data-tab="sc4">内容 · 数据</button>
+        <button class="tab-btn" data-tab="sc5">邮件 · 文件</button>
+        <button class="tab-btn" data-tab="sc6">跨 Skill 协同</button>
+      </div>
+
+      <div class="tab-panel active" data-panel="sc1">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">找同事 / 查通讯录</div>
+            <div class="s-desc">想知道某位同事的部门、职务、邮箱，或区分同名的人。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我查一下张伟，看他是哪个部门、什么职务」「公司一共有几个叫李娜的」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-head">发群通知 / 发文件</div>
+            <div class="s-desc">给最近的群聊或某个同事发通知、图片、文件。</div>
+            <div class="s-say"><b>你可以这样说：</b>「给产品群发个通知：下午 3 点开需求评审」「把这份周报 PDF 发给陈明」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sc2">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">约日程 / 订会议室</div>
+            <div class="s-desc">约一个纯线下碰头，或预订会议室、查大家共同空闲时段。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我在明天 14:00 到 15:00 约个碰头，叫上王强」「查一下周五上午大家共同有空的时间段」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-head">发起线上会议 + 要纪要</div>
+            <div class="s-desc">建带会议号的线上会议，会后要智能纪要、待办，甚至逐字记录。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我开一个明天上午的产品评审会，参会人张三、李四」「把昨天的周会待办整理出来发我」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sc3">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">建待办 / 分派任务</div>
+            <div class="s-desc">给自己或同事建待办，设截止时间，按时提醒。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我建一个待办：周五前完成合同评审，分派给王强，周五 10 点提醒」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sc4">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">建数据表格 / 看板</div>
+            <div class="s-desc">从零建一张表，配字段、填数据，或搭带图表的项目看板。</div>
+            <div class="s-say"><b>你可以这样说：</b>「建一张项目跟进表，字段要有项目名、负责人、状态、截止时间」「把这几条数据填进表格」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-head">写文档 / 周报 / 纪要</div>
+            <div class="s-desc">把一段内容整理成企微智能文档，或把本地 Markdown 导入成文档。</div>
+            <div class="s-say"><b>你可以这样说：</b>「把这份会议纪要整理成智能文档，发到项目群」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sc5">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">收发 / 读邮件</div>
+            <div class="s-desc">发邮件、回复、转发，按条件搜邮件、读正文和附件。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我给赵敏发封邮件，主题是项目周报，正文我念给你」「查一下最近 7 天未读邮件」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-head">找文件 / 存文件</div>
+            <div class="s-desc">在微盘里搜文件、上传本地文件、下载离线文件。</div>
+            <div class="s-say"><b>你可以这样说：</b>「在微盘里找一下『2026 交付计划』」「把桌面这个 Excel 上传到微盘」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">3</div>
+          <div>
+            <div class="s-head">搜文档 / 管权限</div>
+            <div class="s-desc">按关键词搜文档、看我最近浏览 / 创建过什么，加成员、改权限。</div>
+            <div class="s-say"><b>你可以这样说：</b>「找一下『合同评审』相关的文档」「把这份表格共享给李四，可编辑」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-panel="sc6">
+        <div class="s-row">
+          <div class="s-num">1</div>
+          <div>
+            <div class="s-head">会议纪要 → 待办分发 + 群通知<span class="s-tag">Skill 协同</span></div>
+            <div class="s-desc">会议纪要 Skill 把会议智能纪要整理成待办，再通过企微建待办、分派给对应同事，并在群里发提醒，一次串完。</div>
+            <div class="s-say"><b>你可以这样说：</b>「把昨天产品评审会的纪要做成待办，分派给对应同事，并在项目群发个提醒」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">2</div>
+          <div>
+            <div class="s-head">周报生成 → 推群 / 发邮件<span class="s-tag">Skill 协同</span></div>
+            <div class="s-desc">周报 Skill 自动扫描工作记录生成周报，再由企微消息 / 邮件推送给 leader 或发到团队群。</div>
+            <div class="s-say"><b>你可以这样说：</b>「帮我生成本周周报，推送到交付中心群里，再给王老师发封邮件」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">3</div>
+          <div>
+            <div class="s-head">合同评审 → 邮件 + 群同步<span class="s-tag">Skill 协同</span></div>
+            <div class="s-desc">合同评审 Skill 输出风险审查报告，评审结果发邮件给法务 / 商务，报告文档同步到项目群。</div>
+            <div class="s-say"><b>你可以这样说：</b>「评审一下这份合同，把评审报告发邮件给法务，文档同步到项目群」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">4</div>
+          <div>
+            <div class="s-head">项目进展查询 → 推到企微群<span class="s-tag">Skill 协同</span></div>
+            <div class="s-desc">项目进展 Skill 从乐享知识库检索团队周报、定位负责人与进展，把结果直接推到企微群。</div>
+            <div class="s-say"><b>你可以这样说：</b>「查一下 XX 客户本周进展怎么样，把结果发到客户群」</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div class="s-num">5</div>
+          <div>
+            <div class="s-head">经营数据查询 → 表格发群<span class="s-tag">Skill 协同</span></div>
+            <div class="s-desc">磐石 MCP 拉取经营 / 里程碑数据，转成智能表格，再发到管理群，全程不离开对话。</div>
+            <div class="s-say"><b>你可以这样说：</b>「从磐石拉一下本月经营数据，做成表格发到管理群里」</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="s4">
+    <h2>四、操作指南</h2>
+
+    <h3>4.1 前置准备（一次性，3 步）</h3>
+    <p class="section-desc">第一次使用前，需要完成安装与授权，之后无需重复。</p>
+    <p><span class="blue">第 1 步 · 检查 / 安装 CLI</span></p>
+    <div class="cmd"><pre>wecom-cli --version
+# 若命令不存在或版本号低于 1.1.0，执行：
+npm install -g @wecom/cli</pre><button class="copy">复制</button></div>
+    <p><span class="blue">第 2 步 · 授权（扫码）</span></p>
+    <div class="cmd"><pre>wecom-cli auth init</pre><button class="copy">复制</button></div>
+    <p class="muted">执行后会输出授权链接和二维码，用企业微信扫码确认即可，只需授权一次。</p>
+    <p><span class="blue">第 3 步 · 确认状态</span></p>
+    <div class="cmd"><pre>wecom-cli auth show --status
+# 输出 authorized 即表示就绪</pre><button class="copy">复制</button></div>
+
+    <h3>4.2 各业务域命令速查</h3>
+    <p class="section-desc">下表是各业务域的核心命令，供需要时查阅。日常使用仍建议直接用自然语言对 WorkBuddy 说。</p>
+    <table>
+      <tr><th style="width:16%">业务域</th><th style="width:84%">核心命令</th></tr>
+      <tr><td>通讯录</td><td><code>wecom-cli contact users search --json '{"keywords":["姓名"]}'</code></td></tr>
+      <tr><td>智能文档</td><td><code>wecom-cli smartpage create</code> / <code>import</code> / <code>pages append</code> / <code>pages overwrite</code> / <code>blocks update</code></td></tr>
+      <tr><td>在线表格</td><td><code>wecom-cli sheet ranges get</code> / <code>contents update</code> / <code>rows append</code> / <code>subsheets add</code></td></tr>
+      <tr><td>智能表格</td><td><code>wecom-cli smartsheet create</code> / <code>sheets list</code> / <code>fields add</code> / <code>records add</code> / <code>records query</code> / <code>views update</code> / <code>charts add</code></td></tr>
+      <tr><td>日程</td><td><code>wecom-cli calendar schedules create</code> / <code>list</code> / <code>search</code> / <code>get</code> / <code>update</code> / <code>cancel</code> / <code>free</code></td></tr>
+      <tr><td>会议</td><td><code>wecom-cli meeting create</code> / <code>list</code> / <code>get</code> / <code>search</code> / <code>update</code> / <code>cancel</code> / <code>original get</code></td></tr>
+      <tr><td>待办</td><td><code>wecom-cli todo create</code> / <code>list</code> / <code>get</code> / <code>finish</code> / <code>update</code> / <code>delete</code></td></tr>
+      <tr><td>消息</td><td><code>wecom-cli message aibot sessions list</code> / <code>message aibot send --json '{...}'</code></td></tr>
+      <tr><td>邮件</td><td><code>wecom-cli mail send --json '{...}'</code> / <code>mail search</code> / <code>mail get</code></td></tr>
+      <tr><td>微盘</td><td><code>wecom-cli disk files search</code> / <code>files upload</code> / <code>files download</code> / <code>files rename</code> / <code>folders create</code></td></tr>
+      <tr><td>媒体文件</td><td><code>wecom-cli media upload</code> / <code>media download</code></td></tr>
+      <tr><td>文档管理</td><td><code>wecom-cli doc search</code> / <code>doc names update</code> / <code>doc members update</code> / <code>doc rules update</code></td></tr>
+    </table>
+
+    <h3>4.3 关键规则与注意事项</h3>
+    <p class="section-desc">以下几点是使用时最容易踩坑的地方，建议了解。</p>
+    <ul>
+      <li><span class="blue">「日程」和「会议」是两回事：</span>不含会议号的纯线下碰头走「日程」；含会议号 / 入会链接、可远程参会的走「会议」。说「开个会」时 WorkBuddy 会先问你是要日程还是会议，请明确回复。</li>
+      <li><span class="blue">周期安排暂不支持：</span>「每周 / 每月重复」的日程或会议，目前不能在 CLI 里创建、修改、取消，需要回到企业微信客户端手动操作。</li>
+      <li><span class="blue">消息只能发给「最近会话」：</span>发消息的对象必须是最近有消息往来的单聊或群聊（或自己）。想给一个很久没联系的同事发，先手动发一条消息激活会话即可。</li>
+      <li><span class="blue">发邮件会先预览：</span>WorkBuddy 发邮件前会先在对话里展示预览，确认内容无误后自动发出，不必担心发错。</li>
+      <li><span class="blue">说「表格」默认是智能表格：</span>未明确说「在线表格」时，默认创建的是智能表格；明确说「在线表格」或给的是 /sheet/ 链接时才走在线表格。</li>
+      <li><span class="blue">说「文档」默认是智能文档：</span>未明确说「Word 文档」时，默认创建智能文档；明确要 doc 类文档才走在线文档。</li>
+    </ul>
+  </section>
+
+  <section class="block" id="s5">
+    <h2>五、常见问题（FAQ）</h2>
+    <table>
+      <tr><th style="width:34%">问题</th><th style="width:66%">答案</th></tr>
+      <tr><td>需要我记这些命令吗？</td><td>不需要。日常直接用自然语言对 WorkBuddy 说即可，命令只是底层实现。</td></tr>
+      <tr><td>提示未授权怎么办？</td><td>执行 <code>wecom-cli auth init</code> 扫码授权一次即可。</td></tr>
+      <tr><td>想发的群不在会话列表里？</td><td>先在企微里给该群发一条消息，再让 WorkBuddy 发即可。</td></tr>
+      <tr><td>想建每周重复的例会？</td><td>周期日程 / 会议暂不支持，请在企微客户端手动建。</td></tr>
+      <tr><td>搜文档搜不到？</td><td>可能是关键词不够精确，换个更具体的词重试；或该文档你无权限访问。</td></tr>
+      <tr><td>能撤回已发的邮件吗？</td><td>暂不支持，需在企微客户端操作。</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="s6">
+    <h2>六、注意事项与限制（汇总）</h2>
+    <table>
+      <tr><th style="width:40%">限制项</th><th style="width:60%">说明 / 替代做法</th></tr>
+      <tr><td>周期日程 / 会议</td><td>创建、修改、取消均不支持，回企微客户端操作</td></tr>
+      <tr><td>日程 / 会议邀请的接受 / 拒绝</td><td>暂不支持，回企微客户端处理</td></tr>
+      <tr><td>消息发送范围</td><td>仅限最近有往来的会话或本人</td></tr>
+      <tr><td>邮件标记已读 / 删除 / 草稿 / 撤回</td><td>暂不支持，回企微客户端处理</td></tr>
+      <tr><td>会议参会人上限</td><td>单场最多 100 人</td></tr>
+      <tr><td>微盘移动 / 删除文件</td><td>暂不支持，仅支持上传、下载、重命名、新建文件夹</td></tr>
+      <tr><td>PPT / 收集表 / 脑图等正文读取</td><td>可搜到但暂不能读正文，需在企微客户端打开</td></tr>
+    </table>
+
+    <div class="divider"></div>
+    <p class="muted">如遇问题，请先检查 CLI 版本（不低于 1.1.0）和授权状态；仍未解决可在团队群反馈，我们会统一排查。</p>
+  </section>
+
+</div>
+
+<footer>
+  企业微信 CLI 应用场景与操作指南 · WorkBuddy · 2026 年 8 月
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = this.closest('.cmd').querySelector('pre').innerText;
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+
+  // 标签页切换（按组隔离，能力总览 / 应用场景各自独立）
+  document.querySelectorAll('.tab-group').forEach(function (wrap) {
+    var btns = wrap.querySelectorAll('.tab-btn');
+    var panels = wrap.querySelectorAll('.tab-panel');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-tab');
+        btns.forEach(function (b) { b.classList.remove('active'); });
+        panels.forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        wrap.querySelector('.tab-panel[data-panel="' + key + '"]').classList.add('active');
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
